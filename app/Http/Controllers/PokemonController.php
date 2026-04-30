@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\PokemonMapper;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Auth;
@@ -27,10 +28,11 @@ class PokemonController extends Controller
 
     public function index(Request $request)
     {
-        $search  = trim($request->input('search', ''));
-        $error   = null;
-        $pokemon = [];
-        $offline = false;
+        $search    = trim($request->input('search', ''));
+        $typeFilter = trim($request->input('type', ''));
+        $error     = null;
+        $pokemon   = [];
+        $offline   = false;
 
         if ($request->has('search') && $search === '') {
             $error = 'Por favor escribe un nombre para buscar.';
@@ -66,15 +68,37 @@ class PokemonController extends Controller
                 });
 
                 if ($list) {
-                    foreach ($list as $item) {
-                        $parts = explode('/', rtrim($item['url'], '/'));
-                        $id    = end($parts);
-                        $pokemon[] = [
-                            'name'   => $item['name'],
-                            'number' => str_pad($id, 3, '0', STR_PAD_LEFT),
-                            'sprite' => "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/{$id}.png",
-                            'types'  => [],
-                        ];
+                    // ── MISIÓN EQUIPO 1: Si hay filtro por tipo, cargar detalles ──
+                    if ($typeFilter !== '') {
+                        foreach ($list as $item) {
+                            try {
+                                $detailData = Cache::remember('poke_search_' . $item['name'], 300, function () use ($item) {
+                                    $r = Http::timeout(6)->get("https://pokeapi.co/api/v2/pokemon/" . $item['name']);
+                                    return $r->successful() ? $r->json() : null;
+                                });
+                                if ($detailData) {
+                                    $pokemon[] = $this->mapListItem($detailData);
+                                }
+                            } catch (\Exception) {
+                                // Skip pokemon que no se puede cargar
+                            }
+                        }
+
+                        // Filtrar por tipo usando PokemonMapper
+                        $mapper  = new PokemonMapper();
+                        $pokemon = $mapper->filtrarPorTipo($pokemon, $typeFilter);
+
+                    } else {
+                        foreach ($list as $item) {
+                            $parts = explode('/', rtrim($item['url'], '/'));
+                            $id    = end($parts);
+                            $pokemon[] = [
+                                'name'   => $item['name'],
+                                'number' => str_pad($id, 3, '0', STR_PAD_LEFT),
+                                'sprite' => "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/{$id}.png",
+                                'types'  => [],
+                            ];
+                        }
                     }
                 } else {
                     Cache::forget('poke_list_20');
