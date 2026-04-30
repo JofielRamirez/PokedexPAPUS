@@ -124,8 +124,8 @@ class PokemonMapperTest extends TestCase
     }
 
     /**
-     * 7. Normalización de nombre (trim/lower).
-     * // Autor: Jesus Arturo Martinez Bazan
+     * 7. Normalización de nombre.
+     * // Autor: Arturo Martinez
      */
     public function test_normalizacion_de_nombre_trim_lower(): void
     {
@@ -135,9 +135,8 @@ class PokemonMapperTest extends TestCase
     }
 
     /**
-     * 8. Manejo de "pokemon no encontrado" (respuesta 404) de forma controlada.
-     *    Simulamos que la data que llega es null/vacía cuando la API da 404.
-     * // Autor: Jesus Arturo Martinez Bazan
+     * 8. Manejo de "pokemon no encontrado".
+     * // Autor: Arturo Martinez
      */
     public function test_manejo_pokemon_no_encontrado_controlado(): void
     {

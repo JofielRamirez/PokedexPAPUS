@@ -123,7 +123,6 @@ class PokemonRoutesTest extends TestCase
 
     /**
      * 2. GET /pokemon responde 200 (Listado).
-     * Usa fake HTTP para simular la PokéAPI.
      * // Autor: Lenin Baku Cortez Hernandez
      */
     public function test_pokemon_listado_responde_200(): void
